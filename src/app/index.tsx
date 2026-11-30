@@ -1,9 +1,27 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CategoryCard } from '@/components/CategoryCard';
 import { BottomTabInset, CampusColors, Spacing } from '@/constants/theme';
+import { CATEGORIES, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
+  const handleCategoryPress = (category: Category) => {
+    Alert.alert('Category Selected', `You tapped ${category.name}.`);
+  };
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView
@@ -29,12 +47,36 @@ export default function HomeScreen() {
 
         <View style={styles.searchContainer}>
           <Text style={styles.searchLabel}>Search Campus Essentials</Text>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search notebooks, snacks, desk gear, bottles..."
-            placeholderTextColor={CampusColors.textMuted}
-            accessibilityLabel="Search campus essentials"
-          />
+          <View style={styles.searchInputRow}>
+            <TextInput
+              style={styles.searchInput}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="Search notebooks, snacks, desk gear, bottles..."
+              placeholderTextColor={CampusColors.textMuted}
+              accessibilityLabel="Search campus essentials"
+            />
+            {searchQuery.length > 0 ? (
+              <Pressable
+                onPress={() => setSearchQuery('')}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search query"
+                style={({ pressed }) => [
+                  styles.clearButton,
+                  pressed && styles.clearButtonPressed,
+                ]}>
+                <Text style={styles.clearButtonText}>Clear</Text>
+              </Pressable>
+            ) : null}
+          </View>
+
+          {trimmedQuery.length > 0 ? (
+            <View style={styles.searchPreviewBox}>
+              <Text style={styles.searchPreviewText}>
+                Searching for: {trimmedQuery}
+              </Text>
+            </View>
+          ) : null}
         </View>
 
         <View style={styles.infoBanner}>
@@ -56,11 +98,23 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <View style={styles.categoryIntroCard}>
-          <Text style={styles.sectionTitle}>Shop by Category</Text>
-          <Text style={styles.sectionIntro}>
-            Explore stationery for lectures, late-night hostel snacks, study gear, and daily room essentials for Scaler students. Category cards will appear here in the next milestone.
-          </Text>
+        <View style={styles.categorySection}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Shop by Category</Text>
+            <Text style={styles.sectionIntro}>
+              Tap a campus aisle below to preview the category selection.
+            </Text>
+          </View>
+
+          <View style={styles.categoryGrid}>
+            {CATEGORIES.map((category) => (
+              <CategoryCard
+                key={category.id}
+                category={category}
+                onPress={handleCategoryPress}
+              />
+            ))}
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -151,7 +205,13 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
+  searchInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
   searchInput: {
+    flex: 1,
     backgroundColor: CampusColors.background,
     borderRadius: 12,
     borderWidth: 1,
@@ -160,6 +220,33 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     fontSize: 15,
     color: CampusColors.textPrimary,
+  },
+  clearButton: {
+    backgroundColor: CampusColors.surfaceSoft,
+    borderWidth: 1,
+    borderColor: CampusColors.primarySoft,
+    borderRadius: 10,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 10,
+  },
+  clearButtonPressed: {
+    opacity: 0.75,
+  },
+  clearButtonText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: CampusColors.primary,
+  },
+  searchPreviewBox: {
+    backgroundColor: CampusColors.surfaceSoft,
+    borderRadius: 10,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+  },
+  searchPreviewText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: CampusColors.primaryDark,
   },
   infoBanner: {
     backgroundColor: CampusColors.surface,
@@ -204,13 +291,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: CampusColors.primaryDark,
   },
-  categoryIntroCard: {
-    backgroundColor: CampusColors.surface,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: CampusColors.border,
-    padding: Spacing.lg,
-    gap: Spacing.sm,
+  categorySection: {
+    gap: Spacing.md,
+  },
+  sectionHeader: {
+    gap: Spacing.xs,
   },
   sectionTitle: {
     fontSize: 20,
@@ -219,7 +304,13 @@ const styles = StyleSheet.create({
   },
   sectionIntro: {
     fontSize: 14,
-    lineHeight: 21,
+    lineHeight: 20,
     color: CampusColors.textSecondary,
+  },
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: Spacing.md,
   },
 });
