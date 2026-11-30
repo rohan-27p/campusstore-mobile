@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BottomTabInset, CampusColors, Spacing } from '@/constants/theme';
+import { CATEGORIES } from '@/data/categories';
 
 export default function ExploreScreen() {
   return (
@@ -20,15 +21,19 @@ export default function ExploreScreen() {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Campus Pickup Desk</Text>
           <Text style={styles.cardBody}>
-            Located at Scaler Campus Main Block Lobby. Browse available categories from the Home tab before heading down between lectures.
+            Located at Scaler Campus Main Block Lobby. Tap any category from the Home tab to open its aisle page.
           </Text>
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Upcoming Aisles</Text>
-          <Text style={styles.cardBody}>
-            Stationery and Notes, Late-Night Snacks, Study Gear, and Bottles and Room essentials are being organized for quick browsing.
-          </Text>
+          <Text style={styles.cardTitle}>Available Aisles</Text>
+          <View style={styles.aisleList}>
+            {CATEGORIES.map((category) => (
+              <View key={category.id} style={styles.aislePill}>
+                <Text style={styles.aisleText}>{category.name}</Text>
+              </View>
+            ))}
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -80,5 +85,24 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: CampusColors.textSecondary,
+  },
+  aisleList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+    marginTop: Spacing.xs,
+  },
+  aislePill: {
+    backgroundColor: CampusColors.surfaceSoft,
+    borderWidth: 1,
+    borderColor: CampusColors.primarySoft,
+    borderRadius: 999,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 6,
+  },
+  aisleText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: CampusColors.primaryDark,
   },
 });

@@ -1,6 +1,6 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,11 +15,15 @@ import { BottomTabInset, CampusColors, Spacing } from '@/constants/theme';
 import { CATEGORIES, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
 
   const handleCategoryPress = (category: Category) => {
-    Alert.alert('Category Selected', `You tapped ${category.name}.`);
+    router.push({
+      pathname: '/category/[id]',
+      params: { id: category.id },
+    });
   };
 
   return (
@@ -102,7 +106,7 @@ export default function HomeScreen() {
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Shop by Category</Text>
             <Text style={styles.sectionIntro}>
-              Tap a campus aisle below to preview the category selection.
+              Choose a Scaler Campus aisle to open its dedicated detail screen.
             </Text>
           </View>
 

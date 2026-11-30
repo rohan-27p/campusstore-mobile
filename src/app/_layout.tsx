@@ -1,11 +1,22 @@
-import { DefaultTheme, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 
-import AppTabs from '@/components/app-tabs';
+import { CampusColors } from '@/constants/theme';
 
 export default function RootLayout() {
   return (
     <ThemeProvider value={DefaultTheme}>
-      <AppTabs />
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="category/[id]"
+          options={{
+            title: 'Category',
+            headerStyle: { backgroundColor: CampusColors.primary },
+            headerTintColor: CampusColors.white,
+            headerTitleStyle: { fontWeight: '700' },
+          }}
+        />
+      </Stack>
     </ThemeProvider>
   );
 }
