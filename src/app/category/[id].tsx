@@ -1,10 +1,20 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ProductCard } from '@/components/ProductCard';
 import { CampusColors, Spacing } from '@/constants/theme';
 import { CATEGORIES } from '@/data/categories';
+import { PRODUCTS, type Product } from '@/data/products';
 
 export default function CategoryDetailScreen() {
   const router = useRouter();
@@ -14,13 +24,23 @@ export default function CategoryDetailScreen() {
   // normalize array params when expo router receives repeated query segments
   const categoryId = Array.isArray(id) ? id[0] : id;
   const category = CATEGORIES.find((item) => item.id === categoryId);
+  const categoryProducts = PRODUCTS.filter(
+    (product) => product.categoryId === category?.id
+  );
 
   const handleGoBack = () => {
     if (router.canGoBack()) {
       router.back();
       return;
     }
-    router.replace('/(tabs)/index');
+    router.replace('/');
+  };
+
+  const handleAddProduct = (product: Product) => {
+    Alert.alert(
+      'Cart Coming Soon',
+      `${product.name} (₹${product.price}) — cart is coming soon!`
+    );
   };
 
   return (
@@ -50,7 +70,10 @@ export default function CategoryDetailScreen() {
         </SafeAreaView>
       ) : (
         <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-          <View style={styles.container}>
+          <ScrollView
+            style={styles.scrollView}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}>
             <View style={styles.heroCard}>
               {imageFailed ? (
                 <View style={styles.heroFallback}>
@@ -70,17 +93,23 @@ export default function CategoryDetailScreen() {
               <View style={styles.heroContent}>
                 <Text style={styles.heroEyebrow}>SCALER CAMPUS AISLE</Text>
                 <Text style={styles.heroTitle}>{category.name}</Text>
-                <Text style={styles.heroMeta}>Category ID: {category.id}</Text>
+                <Text style={styles.heroMeta}>
+                  {categoryProducts.length} essentials stocked on campus
+                </Text>
               </View>
             </View>
 
-            <View style={styles.placeholderCard}>
-              <Text style={styles.placeholderTitle}>Products coming next</Text>
-              <Text style={styles.placeholderBody}>
-                Inventory items for {category.name} will be connected in Assignment 4 using typed product data and reusable cards.
-              </Text>
+            <View style={styles.productGrid}>
+              {categoryProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onAdd={handleAddProduct}
+                  style={styles.gridItem}
+                />
+              ))}
             </View>
-          </View>
+          </ScrollView>
         </SafeAreaView>
       )}
     </>
@@ -92,8 +121,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: CampusColors.background,
   },
-  container: {
+  scrollView: {
     flex: 1,
+  },
+  scrollContent: {
     padding: Spacing.lg,
     gap: Spacing.lg,
   },
@@ -111,12 +142,12 @@ const styles = StyleSheet.create({
   },
   heroImage: {
     width: '100%',
-    height: 180,
+    height: 156,
     backgroundColor: CampusColors.surfaceSoft,
   },
   heroFallback: {
     width: '100%',
-    height: 180,
+    height: 156,
     backgroundColor: CampusColors.surfaceSoft,
     alignItems: 'center',
     justifyContent: 'center',
@@ -145,23 +176,14 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: CampusColors.textSecondary,
   },
-  placeholderCard: {
-    backgroundColor: CampusColors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: CampusColors.border,
-    padding: Spacing.lg,
-    gap: Spacing.sm,
+  productGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: Spacing.md,
   },
-  placeholderTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: CampusColors.primaryDark,
-  },
-  placeholderBody: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: CampusColors.textSecondary,
+  gridItem: {
+    width: '48.5%',
   },
   errorCard: {
     backgroundColor: CampusColors.errorSurface,

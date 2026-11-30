@@ -2,15 +2,15 @@
 
 A mobile campus-essentials browsing app for **Scaler Campus** built progressively with Expo, React Native, TypeScript, and Expo Router.
 
-## Current Milestone: Assignment 3 (`assignment-3`)
+## Current Milestone: Assignment 4 (`assignment-4`)
 
-Dynamic category navigation using a root Stack navigator, native bottom tabs, and dynamic route parameters.
+Typed campus inventory data, category-filtered product listings, and reusable `ProductCard` components.
 
-### Changes Since Assignment 2
-- Refactored `src/app/_layout.tsx` to a root Expo Router `Stack` wrapping `(tabs)` and `category/[id]`
-- Added `src/app/(tabs)/_layout.tsx` preserving the native `Home` and `Explore` tab navigator
-- Updated `Home` category cards to push `/category/[id]` via `useRouter` instead of showing an alert
-- Created `src/app/category/[id].tsx` reading typed `useLocalSearchParams`, matching `CATEGORIES.find(...)`, setting dynamic `Stack.Screen` titles (`category?.name ?? 'Category'`), showing `"Products coming next"`, and handling invalid IDs with `"Category not found"`
+### Changes Since Assignment 3
+- Added `src/data/products.ts` exporting the `Product` type and 12 Scaler campus products across all 4 categories with numeric INR prices
+- Added reusable `src/components/ProductCard.tsx` displaying product image (with `onError` fallback), 2-line title, pack quantity, formatted `₹` price, and an accessible `ADD` button
+- Updated `src/app/category/[id].tsx` to filter `PRODUCTS` by `categoryId` and render filtered `ProductCard`s inside `ScrollView` with stable `id` keys
+- Wired `onAdd` to display a product-specific `"Cart Coming Soon"` alert without cart state or storage, while preserving `"Category not found"` for unknown IDs
 
 ## Running Locally
 
