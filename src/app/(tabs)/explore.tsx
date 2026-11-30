@@ -1,10 +1,14 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BottomTabInset, CampusColors, Spacing } from '@/constants/theme';
 import { CATEGORIES } from '@/data/categories';
+import { PRODUCTS } from '@/data/products';
 
 export default function ExploreScreen() {
+  const router = useRouter();
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView
@@ -14,24 +18,40 @@ export default function ExploreScreen() {
         <View style={styles.headerBox}>
           <Text style={styles.title}>Explore Scaler Store</Text>
           <Text style={styles.subtitle}>
-            Campus essentials guide for hostel and classroom needs.
+            Quick jump into {CATEGORIES.length} campus aisles and {PRODUCTS.length} stocked essentials.
           </Text>
         </View>
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Campus Pickup Desk</Text>
           <Text style={styles.cardBody}>
-            Located at Scaler Campus Main Block Lobby. Tap any category from the Home tab to open its aisle page.
+            Located at Scaler Campus Main Block Lobby, open daily from 8 AM to 11 PM for quick student pickups between lectures.
           </Text>
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Available Aisles</Text>
+          <Text style={styles.cardTitle}>Browse Aisles Directly</Text>
+          <Text style={styles.cardBody}>
+            Tap any aisle below to open its FlatList product catalog.
+          </Text>
           <View style={styles.aisleList}>
             {CATEGORIES.map((category) => (
-              <View key={category.id} style={styles.aislePill}>
+              <Pressable
+                key={category.id}
+                onPress={() =>
+                  router.push({
+                    pathname: '/category/[id]',
+                    params: { id: category.id },
+                  })
+                }
+                accessibilityRole="button"
+                accessibilityLabel={`Open ${category.name}`}
+                style={({ pressed }) => [
+                  styles.aislePill,
+                  pressed && styles.aislePillPressed,
+                ]}>
                 <Text style={styles.aisleText}>{category.name}</Text>
-              </View>
+              </Pressable>
             ))}
           </View>
         </View>
@@ -98,7 +118,10 @@ const styles = StyleSheet.create({
     borderColor: CampusColors.primarySoft,
     borderRadius: 999,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
+    paddingVertical: 8,
+  },
+  aislePillPressed: {
+    opacity: 0.75,
   },
   aisleText: {
     fontSize: 13,

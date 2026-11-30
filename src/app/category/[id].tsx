@@ -2,9 +2,9 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   Alert,
+  FlatList,
   Image,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -43,6 +43,62 @@ export default function CategoryDetailScreen() {
     );
   };
 
+  const renderHeader = () => {
+    if (!category) {
+      return null;
+    }
+
+    const countLabel =
+      categoryProducts.length === 1
+        ? '1 essential stocked on campus'
+        : `${categoryProducts.length} essentials stocked on campus`;
+
+    return (
+      <View style={styles.heroCard}>
+        {imageFailed ? (
+          <View style={styles.heroFallback}>
+            <Text style={styles.heroFallbackText}>
+              {category.name.slice(0, 2).toUpperCase()}
+            </Text>
+          </View>
+        ) : (
+          <Image
+            source={{ uri: category.image }}
+            style={styles.heroImage}
+            resizeMode="cover"
+            accessibilityLabel={category.name}
+            onError={() => setImageFailed(true)}
+          />
+        )}
+        <View style={styles.heroContent}>
+          <Text style={styles.heroEyebrow}>SCALER CAMPUS AISLE</Text>
+          <Text style={styles.heroTitle}>{category.name}</Text>
+          <Text style={styles.heroMeta}>{countLabel}</Text>
+        </View>
+      </View>
+    );
+  };
+
+  const renderEmpty = () => (
+    <View style={styles.emptyCard}>
+      <Text style={styles.emptyEyebrow}>EMPTY AISLE</Text>
+      <Text style={styles.emptyTitle}>No products stocked right now</Text>
+      <Text style={styles.emptyBody}>
+        This Scaler Campus category is valid, but zero items are currently listed here. Browse another aisle from Home while stock is updated.
+      </Text>
+      <Pressable
+        onPress={handleGoBack}
+        accessibilityRole="button"
+        accessibilityLabel="Browse other categories"
+        style={({ pressed }) => [
+          styles.emptyButton,
+          pressed && styles.buttonPressed,
+        ]}>
+        <Text style={styles.emptyButtonText}>Browse Other Aisles</Text>
+      </Pressable>
+    </View>
+  );
+
   return (
     <>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
@@ -70,46 +126,23 @@ export default function CategoryDetailScreen() {
         </SafeAreaView>
       ) : (
         <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-          <ScrollView
-            style={styles.scrollView}
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}>
-            <View style={styles.heroCard}>
-              {imageFailed ? (
-                <View style={styles.heroFallback}>
-                  <Text style={styles.heroFallbackText}>
-                    {category.name.slice(0, 2).toUpperCase()}
-                  </Text>
-                </View>
-              ) : (
-                <Image
-                  source={{ uri: category.image }}
-                  style={styles.heroImage}
-                  resizeMode="cover"
-                  accessibilityLabel={category.name}
-                  onError={() => setImageFailed(true)}
-                />
-              )}
-              <View style={styles.heroContent}>
-                <Text style={styles.heroEyebrow}>SCALER CAMPUS AISLE</Text>
-                <Text style={styles.heroTitle}>{category.name}</Text>
-                <Text style={styles.heroMeta}>
-                  {categoryProducts.length} essentials stocked on campus
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.productGrid}>
-              {categoryProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onAdd={handleAddProduct}
-                  style={styles.gridItem}
-                />
-              ))}
-            </View>
-          </ScrollView>
+          <FlatList
+            data={categoryProducts}
+            renderItem={({ item }) => (
+              <ProductCard
+                product={item}
+                onAdd={handleAddProduct}
+                style={styles.gridItem}
+              />
+            )}
+            keyExtractor={(item) => item.id}
+            numColumns={2}
+            columnWrapperStyle={styles.columnWrapper}
+            ListHeaderComponent={renderHeader}
+            ListEmptyComponent={renderEmpty}
+            contentContainerStyle={styles.listContent}
+            showsVerticalScrollIndicator={false}
+          />
         </SafeAreaView>
       )}
     </>
@@ -121,12 +154,18 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: CampusColors.background,
   },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
+  listContent: {
     padding: Spacing.lg,
-    gap: Spacing.lg,
+    gap: Spacing.md,
+    flexGrow: 1,
+  },
+  columnWrapper: {
+    justifyContent: 'space-between',
+    gap: Spacing.md,
+  },
+  gridItem: {
+    flex: 1,
+    maxWidth: '48.5%',
   },
   centerContainer: {
     flex: 1,
@@ -139,6 +178,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: CampusColors.border,
     overflow: 'hidden',
+    marginBottom: Spacing.xs,
   },
   heroImage: {
     width: '100%',
@@ -176,14 +216,45 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: CampusColors.textSecondary,
   },
-  productGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: Spacing.md,
+  emptyCard: {
+    backgroundColor: CampusColors.surface,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: CampusColors.border,
+    padding: Spacing.xl,
+    gap: Spacing.sm,
+    marginTop: Spacing.sm,
   },
-  gridItem: {
-    width: '48.5%',
+  emptyEyebrow: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: CampusColors.primary,
+    letterSpacing: 0.8,
+  },
+  emptyTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: CampusColors.textPrimary,
+  },
+  emptyBody: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: CampusColors.textSecondary,
+    marginBottom: Spacing.xs,
+  },
+  emptyButton: {
+    alignSelf: 'flex-start',
+    backgroundColor: CampusColors.surfaceSoft,
+    borderWidth: 1,
+    borderColor: CampusColors.primarySoft,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: 10,
+    borderRadius: 12,
+  },
+  emptyButtonText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: CampusColors.primary,
   },
   errorCard: {
     backgroundColor: CampusColors.errorSurface,
