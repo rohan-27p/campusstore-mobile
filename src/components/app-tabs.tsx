@@ -1,17 +1,20 @@
 import { NativeTabs } from 'expo-router/native-tabs';
-import { useColorScheme } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { CampusColors } from '@/constants/theme';
 
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
   return (
     <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
+      backgroundColor={CampusColors.surface}
+      indicatorColor={CampusColors.primarySoft}
+      iconColor={{
+        default: CampusColors.textMuted,
+        selected: CampusColors.primary,
+      }}
+      labelStyle={{
+        default: { color: CampusColors.textMuted },
+        selected: { color: CampusColors.primary, fontWeight: '600' },
+      }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
